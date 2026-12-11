@@ -643,6 +643,9 @@
     .rakamlar.uc .rakam:last-child { grid-column: 1 / -1; }
   }
 
+  .pilates-tek { max-width: 520px; margin: 0 auto; }
+  .pilates-tek .hyrox-video { aspect-ratio: 515 / 700; }
+
   /* ---------- Alt bilgi ---------- */
   .altbilgi { position: relative; background: var(--lacivert); color: rgba(248,243,234,.85); padding: 100px 0 26px; margin-top: 30px; font-size: 14px; }
   .alt-dalga { position: absolute; top: -1px; left: 0; width: 100%; height: 60px; }
@@ -1004,11 +1007,31 @@
 </section>
 
 <!-- EN YENİ ANI: 22 KASIM SÖYLEŞİ & İMZA -->
-<section id="kitap-imza" class="hyrox-bolum">
+<!-- ANI: 28 KASIM PILATES & YOGA -->
+<section id="pilates-28-kasim" class="nefes-bolum">
   <div class="kap">
     <div class="baslik">
       <div>
         <span class="ust-etiket">Geçmiş etkinliklerimizden · En yeni anımız</span>
+        <h2>Pilates & yoga: salon matlarla doldu</h2>
+      </div>
+      <p>28 Kasım Cumartesi Nevada Coffee Moda'da @centro_reformer_pilates ve Oğuzhan hocamızla pilates ve yoga yaptık. 🧘‍♀️ @ritmopaceclub da yanımızdaydı; bolca hareket, bolca kahkaha. Gelen herkese teşekkürler! 💕</p>
+    </div>
+    <div class="pilates-tek">
+      <figure class="hyrox-video">
+        <img src="img/pilates-28-kasim-grup.jpg" alt="Nevada Coffee Moda'da renkli matlar üzerinde pilates yapan kalabalık grup" loading="lazy">
+        <figcaption>🤸 28 Kasım · Pilates & Yoga</figcaption>
+      </figure>
+    </div>
+    <p class="not" style="text-align:center">Centro Reformer Pilates ve Ritmo Pace Club ile birlikte düzenledik.</p>
+  </div>
+</section>
+
+<section id="kitap-imza" class="hyrox-bolum">
+  <div class="kap">
+    <div class="baslik">
+      <div>
+        <span class="ust-etiket">Geçmiş etkinliklerimizden · Sosyal</span>
         <h2>Gülseren Budayıcıoğlu ile söyleşi ve imza günü</h2>
       </div>
       <p>22 Kasım Pazar öğleden sonra salon doldu taştı! 📚 Bi Dünya Kitap Grubu ile Gülseren Budayıcıoğlu'nu ağırladık. Merve Aydın'ın moderatörlüğünde yeni kitabı "Anlaşılmak Şifadır" üzerine konuştuk, sonra imza sırasına girdik. 🦋</p>
@@ -1548,7 +1571,10 @@
   //   yazi: kısa açıklama · reel: video ise true · etkinlik: "YYYY-AA-GG" verilirse ve gelecekteyse "YAKINDA" rozeti çıkar
   const IG = "https://www.instagram.com/";
   const igKareler = [
-    { link: IG + "p/DgFQjULtksp/", gorsel: "img/ig-pilates-28-kasim.jpg", tarih: "28 Kasım", etkinlik: "2026-11-28", yazi: "Centro Reformer ile pilates" },
+    { link: IG + "p/DgxBLPXKJn7/", gorsel: "img/artnesrin-isbirligi.jpg", tarih: "10 Aralık", yazi: "Yeni iş birliği: Atölye ArtNesrin" },
+    { link: IG + "p/DghONFGDZaa/", gorsel: "img/afis-cupcake-18-26-aralik.jpg", tarih: "18 & 26 Aralık", etkinlik: "2026-12-26", yazi: "Ebeveyn & çocuk cupcake atölyesi" },
+    { link: IG + "reel/DgpIZOqqHra/", gorsel: "img/afis-popoops-19-20-aralik.jpg", tarih: "19–20 Aralık", etkinlik: "2026-12-20", reel: true, yazi: "Pop Oops yeni yıl pop-up market" },
+    { link: IG + "p/DgSAeWZjJYL/", gorsel: "img/pilates-28-kasim-grup.jpg", tarih: "28 Kasım", yazi: "Pilates & yoga buluşmasından" },
     { link: IG + "gezimekanblog/reel/DgDOiFfs0Od/", gorsel: "img/ig-imza-reel.jpg", tarih: "22 Kasım", reel: true, yazi: "İmza gününden bir kesit" },
     { link: IG + "reel/DgAfUl6tu2b/", gorsel: "img/ig-yoga-reel.jpg", tarih: "21 Kasım", reel: true, yazi: "MediRun ile yoga molası" },
     { link: IG + "p/Df5FLheNBYT/", gorsel: "img/ig-gulseren-afis.jpg", tarih: "22 Kasım", yazi: "Gülseren Budayıcıoğlu" },
@@ -1580,9 +1606,14 @@
   // saat yazılmazsa takvimde saat gösterilmez; "10:00–12:00" gibi aralıkta bitiş saatinden sonra GEÇTİ olur.
   const NEVADA = "Nevada Coffee Moda";
   const etkinlikler = [
+    // ---- ARALIK 2026 ikinci yarı (11 Aralık'ta Instagram duyurularından eklendi) ----
+    { tarih: "2026-12-18", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", saat: "16:00–18:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 20:00–22:00 seansı da var" },
+    { tarih: "2026-12-19", ad: "Pop Oops Yeni Yıl Pop-up Market", saat: "12:00–19:00", gorsel: "img/afis-popoops-19-20-aralik.jpg", odak: "center 40%", kat: "sosyal", yer: NEVADA, not: "Pop Oops ile · Tasarım markalar, DJ set, jazz dans, mini atölyeler · Giriş ücretsiz" },
+    { tarih: "2026-12-20", ad: "Pop Oops Yeni Yıl Pop-up Market", saat: "12:00–19:00", gorsel: "img/afis-popoops-19-20-aralik.jpg", odak: "center 40%", kat: "sosyal", yer: NEVADA, not: "Pop Oops ile · Tasarım markalar, DJ set, jazz dans, mini atölyeler · Giriş ücretsiz" },
+    { tarih: "2026-12-26", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", saat: "13:00–15:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 16:00–18:00 ve 20:00–22:00 seansları da var" },
+
     // ---- ARALIK 2026 ilk hafta (1 Aralık'ta afişlerden eklendi) ----
     { tarih: "2026-12-01", ad: "Pilates & Brunch", saat: "10:00–12:00", gorsel: "img/afis-pilates-brunch-1-6-aralik.jpg", odak: "center 35%", kat: "wellness", yer: NEVADA },
-    { tarih: "2026-12-04", ad: "Ebeveyn-Çocuk Cupcake Workshop", saat: "20:00", gorsel: "img/afis-cupcake-4-aralik.jpg", odak: "center 45%", kat: "atolye", yer: NEVADA },
     { tarih: "2026-12-05", ad: "Yıldız Run Club", saat: "08:30", gorsel: "img/afis-yildiz-run-5-aralik.jpg", odak: "center 40%", kat: "hareket", yer: NEVADA },
     { tarih: "2026-12-05", ad: "Yeni Yılda Aşk ve Kariyer · Astroloji", saat: "13:00", gorsel: "img/afis-astroloji-5-aralik.jpg", odak: "center 35%", kat: "sosyal", yer: NEVADA, not: "Begumtells ile" },
     { tarih: "2026-12-05", ad: "Swing Dans Gecesi", saat: "20:00", gorsel: "img/afis-swing-5-aralik.jpg", odak: "center 35%", kat: "sosyal", yer: NEVADA, not: "Swing Planet ile" },
@@ -1592,7 +1623,7 @@
     { tarih: "2026-12-13", ad: "Yoga & Brunch · Mum Atölyesi", saat: "11:00–14:00", gorsel: "img/afis-yoga-brunch-13-aralik.jpg", odak: "center 30%", kat: "wellness", yer: NEVADA, not: "Pretty Social Club ile" },
     { tarih: "2026-12-09", ad: "Koşu Buluşması", gorsel: "img/afis-kosu-9-aralik.jpg", odak: "center 30%", kat: "hareket", yer: NEVADA, not: "IELEV Runners ile · 1 Aralık'tan 9 Aralık'a ertelendi" },
     { tarih: "2026-11-29", ad: "Girls on the Move · Walk & Brunch", saat: "11:00–13:00", gorsel: "img/afis-walk-brunch-29-kasim.jpg", odak: "center 40%", kat: "sosyal", yer: "Moda'dan yürüyüş → Nevada Coffee Moda'da brunch" },
-    { tarih: "2026-11-28", ad: "Pilates Buluşması", gorsel: "img/afis-pilates-28-kasim.jpg", odak: "center 30%", kat: "wellness", yer: "Yeri yakında duyurulacak", not: "Centro Reformer Pilates ile" },
+    { tarih: "2026-11-28", ad: "Pilates & Yoga Buluşması", gorsel: "img/pilates-28-kasim-grup.jpg", odak: "center 60%", link: "#pilates-28-kasim", kat: "wellness", yer: NEVADA, not: "Centro Reformer Pilates ve Ritmo Pace Club ile · matlar doldu, bolca hareket ettik" },
     { tarih: "2026-11-22", ad: "Söyleşi & İmza · Gülseren Budayıcıoğlu", saat: "15:00", gorsel: "img/gulseren-soylesi.jpg", odak: "center 70%", link: "#kitap-imza", kat: "sosyal", yer: NEVADA, not: "Bi Dünya Kitap Grubu ile · Moderatör Merve Aydın · \"Anlaşılmak Şifadır\" üzerine sohbet ettik, imzalar aldık" },
     { tarih: "2026-11-21", ad: "Yoga Buluşması", saat: "13:00", gorsel: "img/yoga-21-kasim-1.jpg", odak: "center 70%", link: "#yoga-21-kasim", kat: "wellness", yer: NEVADA, not: "MediRun Club ile · matlarımızı serdik, yavaşladık, birlikte hareket ettik" },
 
