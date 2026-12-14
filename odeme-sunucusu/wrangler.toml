@@ -1,0 +1,24 @@
+name = "mec-odeme"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Gizli bilgiler burada YAZILMAZ; şu komutlarla girilir (README'ye bakın):
+#   npx wrangler secret put PAYTR_MERCHANT_ID
+#   npx wrangler secret put PAYTR_MERCHANT_KEY
+#   npx wrangler secret put PAYTR_MERCHANT_SALT
+#   npx wrangler secret put YONETIM_SIFRE
+#   npx wrangler secret put RESEND_API_KEY      (isteğe bağlı, bilet e-postası için)
+
+[vars]
+SITE_ADRESI = "https://www.modaeventclub.com"
+IZINLI_ADRESLER = "https://www.modaeventclub.com,https://modaeventclub.com"
+# PayTR canlıya geçince "0" yapın ve yeniden yayınlayın
+TEST_MODU = "1"
+# Bilet e-postası (Resend kullanılıyorsa). Gönderen adresin alan adı Resend'de doğrulanmış olmalı.
+GONDEREN_EPOSTA = "Moda Event Club <bilet@modaeventclub.com>"
+BILDIRIM_EPOSTA = "modaeventclub@gmail.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mec-bilet"
+database_id = "f5e18070-c32d-4cd9-b32e-a7a7fe3c1f32"

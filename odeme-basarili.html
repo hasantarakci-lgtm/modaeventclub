@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ödeme Alındı — Moda Event Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#14233f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="odeme.css">
+<script src="odeme-ayar.js"></script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a href="/"><img src="logo.jpg" alt="" width="38" height="38">Moda Event Club</a>
+    <a class="geri" href="/">← Ana sayfa</a>
+  </div>
+</header>
+
+<main class="kap dar">
+  <div class="kutu" style="text-align:center">
+    <div style="font-size:54px">🎉</div>
+    <h1>Ödemen alındı</h1>
+    <p id="durum">Biletin hazırlanıyor, birkaç saniye sürebilir…</p>
+    <p id="eylem"></p>
+    <p class="alt-yazi" style="margin:18px 0 0">Bilet linki e-posta adresine de gönderilir. Gelen kutunda göremezsen gereksiz klasörüne bak.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="kap">
+    <span>© 2026 Moda Event Club · Moda Park Gıda Tur. Tic. Ltd. Şti.</span>
+    <span><a href="mesafeli-satis.html">Mesafeli Satış</a> · <a href="iade-iptal.html">İptal ve İade</a> · <a href="gizlilik.html">KVKK</a></span>
+  </div>
+</footer>
+<script>
+(function () {
+  if (window.top !== window.self) { window.top.location.href = location.href; return; }
+  const AYAR = window.MEC_ODEME || {};
+  const no = (new URLSearchParams(location.search).get("s") || "").replace(/[^A-Za-z0-9]/g, "");
+  const durum = document.getElementById("durum"), eylem = document.getElementById("eylem");
+  let deneme = 0;
+  function sor() {
+    fetch(AYAR.api + "/api/siparis?no=" + no).then(r => r.json()).then(v => {
+      if (v.durum === "odendi") {
+        durum.textContent = `${v.etkinlik} · ${v.adet} bilet`;
+        eylem.innerHTML = `<a class="dugme" href="${v.bilet}">QR biletimi göster →</a>`;
+        setTimeout(() => { location.href = v.bilet; }, 1500);
+      } else if (v.durum === "basarisiz") {
+        durum.textContent = "Ödeme onaylanmadı. Kartından para çekildiyse birkaç gün içinde iade edilir.";
+        eylem.innerHTML = '<a class="dugme" href="bilet.html">Tekrar dene</a>';
+      } else if (++deneme < 20) { setTimeout(sor, 2000); }
+      else {
+        durum.textContent = "Ödeme onayı biraz gecikti. Biletin onaylanınca e-postana gelecek.";
+        eylem.innerHTML = `Sipariş no: <b>${no}</b> · Sorun olursa <a href="https://ig.me/m/modaeventclub">Instagram'dan bize yaz</a>.`;
+      }
+    }).catch(() => { if (++deneme < 20) setTimeout(sor, 2000); });
+  }
+  if (no && AYAR.api) sor(); else durum.textContent = "Teşekkürler! Biletin e-postana gönderilecek.";
+})();
+</script>
+</body>
+</html>

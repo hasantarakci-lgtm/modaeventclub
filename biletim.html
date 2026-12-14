@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biletim — Moda Event Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#14233f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="odeme.css">
+<script src="odeme-ayar.js"></script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a href="/"><img src="logo.jpg" alt="" width="38" height="38">Moda Event Club</a>
+    <a class="geri" href="/">← Ana sayfa</a>
+  </div>
+</header>
+
+<main class="kap dar">
+  <div id="mesaj"></div>
+  <div class="bilet" id="bilet" hidden>
+    <div class="bilet-ust">
+      <div class="etiket" style="color:var(--altin)">Moda Event Club · Bilet</div>
+      <h1 id="b-etkinlik"></h1>
+      <div id="b-zaman"></div>
+    </div>
+    <div class="bilet-govde">
+      <div class="iki">
+        <div><div class="etiket">Ad soyad</div><div class="deger" id="b-ad"></div></div>
+        <div><div class="etiket">Bilet</div><div class="deger" id="b-adet"></div></div>
+        <div><div class="etiket">Yer</div><div class="deger" id="b-yer"></div></div>
+        <div><div class="etiket">Sipariş no</div><div class="deger" id="b-no"></div></div>
+      </div>
+      <div id="b-giris"></div>
+    </div>
+    <div class="bilet-qr"><div id="qr"></div></div>
+    <p class="alt-yazi" style="text-align:center;padding:0 24px 22px;margin:0">Girişte bu QR kodu göstermen yeterli. Ekran görüntüsünü alabilirsin.</p>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<footer>
+  <div class="kap">
+    <span>© 2026 Moda Event Club · Moda Park Gıda Tur. Tic. Ltd. Şti.</span>
+    <span><a href="mesafeli-satis.html">Mesafeli Satış</a> · <a href="iade-iptal.html">İptal ve İade</a> · <a href="gizlilik.html">KVKK</a></span>
+  </div>
+</footer>
+<script>
+(function () {
+  const AYAR = window.MEC_ODEME || {};
+  const p = new URLSearchParams(location.search);
+  const no = (p.get("no") || "").replace(/[^A-Za-z0-9]/g, ""), kod = (p.get("kod") || "").replace(/[^a-f0-9]/g, "");
+  const $ = id => document.getElementById(id);
+  const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  fetch(`${AYAR.api}/api/bilet?no=${no}&kod=${kod}`).then(r => r.json()).then(b => {
+    if (b.hata) throw new Error(b.hata);
+    const [y, a, g] = b.tarih.split("-").map(Number);
+    $("b-etkinlik").textContent = b.etkinlik;
+    $("b-zaman").textContent = `${g} ${AYLAR[a - 1]} ${y} · ${b.saat}`;
+    $("b-ad").textContent = b.ad;
+    $("b-adet").textContent = `${b.adet} × ${b.bilet_adi}`;
+    $("b-yer").textContent = b.yer;
+    $("b-no").textContent = b.no;
+    if (b.giris_zamani) $("b-giris").innerHTML = `<div class="mesaj iyi">✓ Giriş yapıldı · ${new Date(b.giris_zamani).toLocaleString("tr-TR")}</div>`;
+    try { new QRCode($("qr"), { text: location.origin + location.pathname + `?no=${no}&kod=${kod}`, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M }); }
+    catch (_) { $("qr").innerHTML = `<div style="text-align:center;font-weight:700">Sipariş no: ${b.no}</div>`; }
+    $("bilet").hidden = false;
+  }).catch(e => { $("mesaj").innerHTML = `<div class="mesaj hata">Bilet bulunamadı. Linki e-postandan yeniden açmayı dene; sorun sürerse <a href="https://ig.me/m/modaeventclub">bize yaz</a>.</div>`; });
+})();
+</script>
+</body>
+</html>

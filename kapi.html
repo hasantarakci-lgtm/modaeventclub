@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapı Kontrol — Moda Event Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#14233f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="odeme.css">
+<script src="odeme-ayar.js"></script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a href="/"><img src="logo.jpg" alt="" width="38" height="38">Moda Event Club</a>
+    <a class="geri" href="#" id="cikis">Çıkış</a>
+  </div>
+</header>
+
+<main class="kap">
+  <h1>Kapı kontrol</h1>
+  <p class="alt-yazi">Bilet QR'ını okut ya da listeden giriş işaretle. Bu sayfa yalnızca ekip içindir.</p>
+
+  <form id="giris-form" class="kutu dar" style="max-width:420px">
+    <div class="alan"><label for="sifre">Yönetim şifresi</label><input type="password" id="sifre" autocomplete="current-password"></div>
+    <button class="dugme tam">Giriş</button>
+    <div id="giris-mesaj" style="margin-top:12px"></div>
+  </form>
+
+  <div id="panel" hidden>
+    <div id="sonuc"></div>
+    <div class="kutu">
+      <div class="iki">
+        <div>
+          <button class="dugme tam" id="tara">📷 QR okut</button>
+          <video id="kamera" playsinline muted hidden style="margin-top:12px"></video>
+          <p class="alt-yazi" id="kamera-not" style="margin:8px 0 0"></p>
+        </div>
+        <form id="elle">
+          <label for="no-gir">Sipariş no ile</label>
+          <div style="display:flex;gap:8px"><input type="text" id="no-gir" placeholder="MEC…" autocapitalize="characters"><button class="dugme">Kontrol</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="kutu">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h2 style="margin:0">Satışlar</h2>
+        <select id="filtre" style="max-width:340px"></select>
+      </div>
+      <div class="ozet" id="ozet"></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Ad</th><th>Seans</th><th>Adet</th><th>Telefon</th><th>Not</th><th>Durum</th><th></th></tr></thead><tbody id="liste"></tbody></table></div>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  const AYAR = window.MEC_ODEME || {};
+  const $ = id => document.getElementById(id);
+  const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let sifre = sessionStorage.getItem("mec-kapi") || "", veri = null;
+  const api = (yol, o = {}) => fetch(AYAR.api + yol, { ...o, headers: { "Content-Type": "application/json", Authorization: "Bearer " + sifre, ...(o.headers || {}) } })
+    .then(async r => { const v = await r.json().catch(() => ({})); if (r.status === 401) { cikis(); throw new Error("Şifre hatalı."); } return v; });
+
+  function cikis() { sessionStorage.removeItem("mec-kapi"); sifre = ""; $("panel").hidden = true; $("giris-form").hidden = false; }
+  $("cikis").onclick = e => { e.preventDefault(); cikis(); };
+  $("giris-form").onsubmit = async e => { e.preventDefault(); sifre = $("sifre").value; try { await yukle(); sessionStorage.setItem("mec-kapi", sifre); } catch (x) { $("giris-mesaj").innerHTML = `<div class="mesaj hata">${kacis(x.message)}</div>`; } };
+
+  async function yukle() {
+    veri = await api("/api/yonetim/siparisler");
+    if (!veri.ozet) throw new Error(veri.hata || "Liste alınamadı.");
+    $("giris-form").hidden = true; $("panel").hidden = false;
+    const secim = $("filtre").value;
+    $("filtre").innerHTML = '<option value="">Tüm seanslar</option>' + veri.ozet.map(o => `<option value="${o.id}">${kacis(o.tarih + " " + o.saat)} · ${kacis(o.ad)}</option>`).join("");
+    $("filtre").value = secim; ciz();
+  }
+  function ciz() {
+    const f = $("filtre").value;
+    const oz = veri.ozet.filter(o => !f || o.id === f);
+    const t = k => oz.reduce((s, o) => s + o[k], 0);
+    $("ozet").innerHTML = `<div><b>${t("satilan")} / ${t("kontenjan")}</b>satılan / kontenjan</div><div><b>${t("giris")}</b>giriş yapan</div><div><b>${t("ciro").toLocaleString("tr-TR")} TL</b>ciro</div>`;
+    const seansAdi = id => { const o = veri.ozet.find(x => x.id === id); return o ? o.tarih.slice(5).split("-").reverse().join(".") + " " + o.saat.split("–")[0] : id; };
+    const rozet = s => s.durum !== "odendi" ? `<span style="color:var(--soluk)">${s.durum === "bekliyor" ? "ödeme bekliyor" : s.durum}</span>` : s.giris_zamani ? `<span style="color:var(--yesil)">✓ ${new Date(s.giris_zamani).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})}</span>` : "ödendi";
+    $("liste").innerHTML = veri.siparisler.filter(s => (!f || s.etkinlik === f) && s.durum !== "basarisiz").map(s => `<tr>
+      <td><b>${kacis(s.ad)}</b><br><small>${kacis(s.no)}</small></td><td>${seansAdi(s.etkinlik)}</td><td>${s.adet}</td>
+      <td><a href="tel:${kacis(s.telefon)}">${kacis(s.telefon)}</a></td><td>${kacis(s.notlar || "")}</td><td>${rozet(s)}</td>
+      <td>${s.durum === "odendi" && !s.giris_zamani ? `<button class="dugme ikincil" data-no="${kacis(s.no)}" style="padding:8px 12px">Giriş</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="7">Henüz satış yok.</td></tr>';
+    document.querySelectorAll("[data-no]").forEach(b => b.onclick = () => kontrol(b.dataset.no));
+  }
+  $("filtre").onchange = ciz;
+
+  async function kontrol(no, kod) {
+    const v = await api("/api/yonetim/giris", { method: "POST", body: JSON.stringify(kod ? { no, kod } : { no }) }).catch(e => ({ sonuc: "hata", mesaj: e.message }));
+    const tur = v.sonuc === "ok" ? "ok" : v.sonuc === "zaten" ? "zaten" : "hata";
+    const baslik = tur === "ok" ? "✓ GİRİŞ ONAYLANDI" : tur === "zaten" ? "⚠ BU BİLET DAHA ÖNCE OKUTULDU" : "✗ GEÇERSİZ";
+    $("sonuc").innerHTML = `<div class="sonuc-kart ${tur}"><h2>${baslik}</h2>${v.ad ? `<div style="font-size:20px;font-weight:700">${kacis(v.ad)} · ${v.adet} × ${kacis(v.bilet_adi)}</div><div>${kacis(v.etkinlik)}</div>` : ""}<div>${kacis(v.mesaj || "")}${v.giris_zamani && tur === "zaten" ? " · " + new Date(v.giris_zamani).toLocaleTimeString("tr-TR") : ""}</div></div>`;
+    if (navigator.vibrate) navigator.vibrate(tur === "ok" ? 120 : [80, 60, 80]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    yukle().catch(() => {});
+  }
+  $("elle").onsubmit = e => { e.preventDefault(); const no = $("no-gir").value.trim().toUpperCase(); if (no) kontrol(no); $("no-gir").value = ""; };
+
+  // QR okuma: tarayıcının kendi BarcodeDetector'ı (Android Chrome'da var). Yoksa telefon kamerasıyla okutup açılan bilet sayfasına bakılır.
+  let akis = null, son = "";
+  $("tara").onclick = async () => {
+    if (akis) { akis.getTracks().forEach(t => t.stop()); akis = null; $("kamera").hidden = true; $("tara").textContent = "📷 QR okut"; return; }
+    if (!("BarcodeDetector" in window)) { $("kamera-not").textContent = "Bu tarayıcı QR okumayı desteklemiyor. Android'de Chrome kullanın ya da sipariş numarasını elle girin."; return; }
+    try {
+      const algila = new BarcodeDetector({ formats: ["qr_code"] });
+      akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      const v = $("kamera"); v.srcObject = akis; v.hidden = false; await v.play(); $("tara").textContent = "Kamerayı kapat";
+      const dongu = async () => {
+        if (!akis) return;
+        try {
+          const k = await algila.detect(v);
+          if (k[0] && k[0].rawValue !== son) {
+            son = k[0].rawValue; setTimeout(() => { son = ""; }, 4000);
+            const u = new URL(k[0].rawValue, location.href);
+            const no = u.searchParams.get("no"), kod = u.searchParams.get("kod");
+            if (no) await kontrol(no, kod || undefined); else $("sonuc").innerHTML = '<div class="sonuc-kart hata"><h2>✗ Bu bir Moda Event Club bileti değil</h2></div>';
+          }
+        } catch (_) {}
+        requestAnimationFrame(dongu);
+      };
+      dongu();
+    } catch (e) { $("kamera-not").textContent = "Kameraya erişilemedi: " + e.message; }
+  };
+
+  if (!AYAR.aktif && !AYAR.api) $("giris-mesaj").textContent = "Ödeme sunucusu henüz ayarlanmadı.";
+  if (sifre) yukle().catch(() => {});
+})();
+</script>
+</body>
+</html>

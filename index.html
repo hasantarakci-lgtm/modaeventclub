@@ -969,6 +969,7 @@
   .kart, .deger, .etkinlik > div { min-width: 0; }
   h1, h2, h3 { overflow-wrap: anywhere; }
 </style>
+<script src="odeme-ayar.js"></script>
 </head>
 <body>
 
@@ -1380,7 +1381,7 @@
     </div>
   </div>
   <div class="kap alt-son">
-    <span>© 2026 Moda Event Club · Moda, Kadıköy, İstanbul · <a href="gizlilik.html">Gizlilik ve KVKK Aydınlatma Metni</a></span>
+    <span>© 2026 Moda Event Club · Moda, Kadıköy, İstanbul · <a href="gizlilik.html">Gizlilik ve KVKK Aydınlatma Metni</a> · <a href="mesafeli-satis.html">Mesafeli Satış Sözleşmesi</a> · <a href="iade-iptal.html">İptal ve İade</a></span>
     <a href="#">Yukarı çık ↑</a>
   </div>
 </footer>
@@ -1583,13 +1584,15 @@
   // Tarih biçimi: "YIL-AY-GÜN"
   // kat: atolye | wellness | hareket | sosyal  (renk ve filtre buna göre)
   // saat yazılmazsa takvimde saat gösterilmez; "10:00–12:00" gibi aralıkta bitiş saatinden sonra GEÇTİ olur.
+  // bilet: "..." yazılırsa ve odeme-ayar.js'de aktif: true ise "Yer ayır" yerine "Bilet al" çıkar (kimlik odeme-sunucusu/src/etkinlikler.js ile aynı olmalı).
+  const biletLinki = e => (window.MEC_ODEME && window.MEC_ODEME.aktif && e.bilet && !e.gecti) ? "bilet.html?e=" + encodeURIComponent(e.bilet) : "";
   const NEVADA = "Nevada Coffee Moda";
   const etkinlikler = [
     // ---- ARALIK 2026 ikinci yarı (11 Aralık'ta Instagram duyurularından eklendi) ----
-    { tarih: "2026-12-18", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", saat: "16:00–18:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 20:00–22:00 seansı da var" },
+    { tarih: "2026-12-18", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", bilet: "cupcake-2026-12-18-1600", saat: "16:00–18:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 20:00–22:00 seansı da var" },
     { tarih: "2026-12-19", ad: "Pop Oops Yeni Yıl Pop-up Market", saat: "12:00–19:00", gorsel: "img/afis-popoops-19-20-aralik.jpg", odak: "center 40%", kat: "sosyal", yer: NEVADA, not: "Pop Oops ile · Tasarım markalar, DJ set, jazz dans, mini atölyeler · Giriş ücretsiz" },
     { tarih: "2026-12-20", ad: "Pop Oops Yeni Yıl Pop-up Market", saat: "12:00–19:00", gorsel: "img/afis-popoops-19-20-aralik.jpg", odak: "center 40%", kat: "sosyal", yer: NEVADA, not: "Pop Oops ile · Tasarım markalar, DJ set, jazz dans, mini atölyeler · Giriş ücretsiz" },
-    { tarih: "2026-12-26", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", saat: "13:00–15:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 16:00–18:00 ve 20:00–22:00 seansları da var" },
+    { tarih: "2026-12-26", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", bilet: "cupcake-2026-12-26-1300", saat: "13:00–15:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 16:00–18:00 ve 20:00–22:00 seansları da var" },
 
     // ---- ARALIK 2026 ilk hafta (1 Aralık'ta afişlerden eklendi) ----
     { tarih: "2026-12-01", ad: "Pilates & Brunch", saat: "10:00–12:00", gorsel: "img/afis-pilates-brunch-1-6-aralik.jpg", odak: "center 35%", kat: "wellness", yer: NEVADA },
@@ -1810,7 +1813,7 @@
       e.not ? `<li>🤝 ${e.not}</li>` : ""
     ].join("");
     const dugmeler = [
-      !e.gecti ? '<a class="dugme" href="https://www.instagram.com/modaeventclub/" target="_blank" rel="noopener">📩 Yerini ayırt</a>' : "",
+      !e.gecti ? (biletLinki(e) ? `<a class="dugme" href="${biletLinki(e)}">🎟️ Bilet al</a>` : '<a class="dugme" href="https://www.instagram.com/modaeventclub/" target="_blank" rel="noopener">📩 Yerini ayırt</a>') : "",
       e.link ? `<a class="dugme cizgili" href="${e.link}" data-popup-kapat>${e.gecti ? "📼 Anılara bak" : "Detaylar"} →</a>` : ""
     ].join("");
     return `
@@ -1938,6 +1941,9 @@
   // Hepsi yukarıdaki etkinlik listesinden kendiliğinden dolar; elle güncellemek gerekmez.
   (function () {
     const DM = "https://ig.me/m/modaeventclub";
+    const dugme = (e, yazi) => biletLinki(e)
+      ? `<a class="dugme" href="${biletLinki(e)}">🎟️ Bilet al</a>`
+      : `<a class="dugme" href="${DM}" target="_blank" rel="noopener">${yazi}</a>`;
     const ayKisa = ["OCA","ŞUB","MAR","NİS","MAY","HAZ","TEM","AĞU","EYL","EKİ","KAS","ARA"];
     const gelecek = liste.filter(e => !e.gecti).sort((x, y) => x.bas - y.bas);
     const hafta = document.getElementById("hafta");
@@ -1963,6 +1969,10 @@
       document.getElementById("ge-sayac").hidden = kalan === 0;
     };
     sayac(); setInterval(sayac, 30000);
+    if (biletLinki(sirada)) {
+      const gd = document.getElementById("ge-dugme");
+      gd.href = biletLinki(sirada); gd.textContent = "🎟️ Bilet al"; gd.removeAttribute("target"); gd.removeAttribute("rel");
+    }
     document.getElementById("giris-etk").hidden = false;
 
     // Menüdeki çip: "13 ARA · 2 GÜN"
@@ -1994,10 +2004,13 @@
           ${e.yer ? `<p class="hk-yer">📍 ${e.yer}</p>` : ""}
           ${e.not ? `<p class="hk-not">${e.not}</p>` : ""}
           ${tarihler}
-          <a class="dugme" href="${DM}" target="_blank" rel="noopener">Yer ayır</a>
+          ${dugme(e, "Yer ayır")}
         </div>
       </article>`;
     }).join("");
+    if (window.MEC_ODEME && window.MEC_ODEME.aktif && gelecek.some(e => e.bilet)) {
+      const t = hafta.querySelector("p"); if (t) t.textContent = "Takvimi açmana gerek yok: sıradaki buluşmalar burada, yan yana. Biletli etkinliklerde \"Bilet al\"a dokun, kartınla öde; diğerlerinde \"Yer ayır\"a dokun, Instagram'dan bize yaz.";
+    }
     hafta.hidden = false;
     const anaDugme = document.getElementById("giris-ana-dugme");
     if (anaDugme) { anaDugme.href = "#hafta"; anaDugme.textContent = "Bu hafta ne var?"; }

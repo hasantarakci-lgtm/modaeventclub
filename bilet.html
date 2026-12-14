@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilet Al — Moda Event Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#14233f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="odeme.css">
+<script src="odeme-ayar.js"></script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a href="/"><img src="logo.jpg" alt="" width="38" height="38">Moda Event Club</a>
+    <a class="geri" href="/#hafta">← Etkinlikler</a>
+  </div>
+</header>
+
+<main class="kap dar">
+  <h1 id="baslik">Bilet al</h1>
+  <p class="alt-yazi" id="altbaslik">Seansını seç, bilgilerini yaz, güvenli ödeme sayfasında kartınla öde.</p>
+
+  <div id="mesaj"></div>
+
+  <!-- 1. adım: seçim ve bilgiler -->
+  <form id="form" class="kutu" hidden novalidate>
+    <h2>1. Seans</h2>
+    <div class="seanslar" id="seanslar"></div>
+
+    <div class="alan">
+      <label>Bilet sayısı <span id="bilet-adi" style="font-weight:400;color:var(--soluk)"></span></label>
+      <div class="adet">
+        <button type="button" id="eksi" aria-label="Azalt">−</button>
+        <output id="adet">1</output>
+        <button type="button" id="arti" aria-label="Artır">+</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:26px">2. Bilgilerin</h2>
+    <div class="alan"><label for="ad">Ad soyad</label><input type="text" id="ad" autocomplete="name" required></div>
+    <div class="iki">
+      <div class="alan"><label for="eposta">E-posta</label><input type="email" id="eposta" autocomplete="email" required></div>
+      <div class="alan"><label for="telefon">Telefon</label><input type="tel" id="telefon" autocomplete="tel" placeholder="05xx xxx xx xx" required></div>
+    </div>
+    <div class="alan"><label for="notlar">Not <span style="font-weight:400;color:var(--soluk)">(isteğe bağlı: çocuğun yaşı, alerji vb.)</span></label><textarea id="notlar" maxlength="300"></textarea></div>
+
+    <div class="toplam"><span id="ozet-satir">Toplam</span><b id="toplam">0 TL</b></div>
+
+    <label class="onay"><input type="checkbox" id="sozlesme"> <span><a href="mesafeli-satis.html" target="_blank">Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi</a>'ni ve <a href="iade-iptal.html" target="_blank">İptal ve İade Koşulları</a>'nı okudum, onaylıyorum.</span></label>
+    <label class="onay"><input type="checkbox" id="kvkk"> <span>Kişisel verilerimin bilet satışı ve etkinlik katılımı için işlenmesine ilişkin <a href="gizlilik.html" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum.</span></label>
+
+    <button class="dugme tam" id="gonder" type="submit">Ödemeye geç →</button>
+    <p class="guven">🔒 Kart bilgilerin bizde tutulmaz; ödeme PayTR güvenli ödeme sayfasında, 3D Secure ile alınır.</p>
+  </form>
+
+  <!-- 2. adım: PayTR -->
+  <div id="odeme" class="kutu" hidden>
+    <h2>3. Ödeme</h2>
+    <p class="alt-yazi" id="odeme-ozet" style="margin-bottom:14px"></p>
+    <div id="iframe-yeri"></div>
+    <p class="guven"><a href="bilet.html" id="vazgec">← Vazgeç ve geri dön</a></p>
+  </div>
+</main>
+
+<footer>
+  <div class="kap">
+    <span>© 2026 Moda Event Club · Moda Park Gıda Tur. Tic. Ltd. Şti.</span>
+    <span><a href="mesafeli-satis.html">Mesafeli Satış</a> · <a href="iade-iptal.html">İptal ve İade</a> · <a href="gizlilik.html">KVKK</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const AYAR = window.MEC_ODEME || {};
+  const $ = id => document.getElementById(id);
+  const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+  const tl = n => n.toLocaleString("tr-TR") + " TL";
+  const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const tarihYaz = e => { const [y,a,g] = e.tarih.split("-").map(Number); const d = new Date(y, a-1, g); return `${g} ${AYLAR[a-1]} ${GUNLER[d.getDay()]}`; };
+  const mesaj = (metin, tur = "hata") => { $("mesaj").innerHTML = metin ? `<div class="mesaj ${tur}">${metin}</div>` : ""; if (metin) $("mesaj").scrollIntoView({ behavior: "smooth", block: "center" }); };
+
+  if (!AYAR.aktif) {
+    mesaj('Online bilet satışı yakında açılıyor. Şimdilik yerini <a href="https://ig.me/m/modaeventclub">Instagram\'dan bize yazarak</a> ayırabilirsin.', "iyi");
+    return;
+  }
+
+  const istenen = new URLSearchParams(location.search).get("e");
+  let etkinlikler = [], secili = null, adet = 1;
+
+  fetch(AYAR.api + "/api/etkinlikler").then(r => r.json()).then(v => {
+    etkinlikler = (v.etkinlikler || []).filter(e => e.satista);
+    if (!etkinlikler.length) { mesaj('Şu an online bilet satışında etkinlik yok. <a href="/#takvim">Takvime göz at</a>.', "iyi"); return; }
+    // istenen etkinlikle aynı adlı seansları göster; yoksa hepsini
+    const hedef = etkinlikler.find(e => e.id === istenen);
+    const gosterilen = hedef ? etkinlikler.filter(e => e.ad === hedef.ad) : etkinlikler;
+    if (hedef) { $("baslik").textContent = hedef.ad; }
+    $("seanslar").innerHTML = gosterilen.map(e => {
+      const kapali = e.kalan < 1;
+      return `<label class="seans${kapali ? " kapali" : ""}">
+        <input type="radio" name="seans" value="${e.id}" ${kapali ? "disabled" : ""}>
+        <span><b>${gosterilen.every(x => x.ad === e.ad) ? "" : kacis(e.ad) + " · "}${tarihYaz(e)} · ${kacis(e.saat)}</b><small>📍 ${kacis(e.yer)} · ${tl(e.fiyat)} / ${kacis(e.bilet_adi)}</small></span>
+        <span class="yer${e.kalan <= 3 ? " az" : ""}">${kapali ? "Tükendi" : e.kalan <= 3 ? "Son " + e.kalan + " yer" : e.kalan + " yer"}</span>
+      </label>`;
+    }).join("");
+    document.querySelectorAll('input[name=seans]').forEach(r => r.addEventListener("change", () => sec(r.value)));
+    const ilk = (hedef && hedef.kalan > 0 ? hedef : gosterilen.find(e => e.kalan > 0));
+    if (ilk) { document.querySelector(`input[value="${ilk.id}"]`).checked = true; sec(ilk.id); }
+    $("form").hidden = false;
+  }).catch(() => mesaj('Bilet bilgileri yüklenemedi. Sayfayı yenile ya da <a href="https://ig.me/m/modaeventclub">Instagram\'dan bize yaz</a>.'));
+
+  function sec(id) { secili = etkinlikler.find(e => e.id === id); adet = Math.min(adet, enFazla()); guncelle(); }
+  function enFazla() { return secili ? Math.max(1, Math.min(secili.en_fazla, secili.kalan)) : 1; }
+  function guncelle() {
+    $("adet").textContent = adet;
+    $("eksi").disabled = adet <= 1; $("arti").disabled = adet >= enFazla();
+    $("bilet-adi").textContent = secili ? "· " + secili.bilet_adi : "";
+    $("ozet-satir").textContent = secili ? `${adet} × ${secili.bilet_adi}` : "Toplam";
+    $("toplam").textContent = tl(secili ? secili.fiyat * adet : 0);
+  }
+  $("eksi").onclick = () => { if (adet > 1) { adet--; guncelle(); } };
+  $("arti").onclick = () => { if (adet < enFazla()) { adet++; guncelle(); } };
+
+  $("form").addEventListener("submit", async ev => {
+    ev.preventDefault(); mesaj("");
+    if (!secili) return mesaj("Lütfen bir seans seç.");
+    const g = { etkinlik: secili.id, adet, ad: $("ad").value, eposta: $("eposta").value, telefon: $("telefon").value, notlar: $("notlar").value, sozlesme: $("sozlesme").checked, kvkk: $("kvkk").checked };
+    if (g.ad.trim().length < 3) return mesaj("Lütfen adını ve soyadını yaz.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g.eposta.trim())) return mesaj("E-posta adresini kontrol et; biletin bu adrese gelecek.");
+    if (g.telefon.replace(/\D/g, "").length < 10) return mesaj("Telefon numaranı kontrol et.");
+    if (!g.sozlesme || !g.kvkk) return mesaj("Devam etmek için iki onay kutusunu da işaretle.");
+    $("gonder").disabled = true; $("gonder").textContent = "Ödeme sayfası hazırlanıyor…";
+    try {
+      const r = await fetch(AYAR.api + "/api/odeme-baslat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) });
+      const v = await r.json();
+      if (!r.ok) throw new Error(v.hata || "Ödeme başlatılamadı.");
+      $("form").hidden = true; $("odeme").hidden = false;
+      $("odeme-ozet").textContent = `${secili.ad} · ${tarihYaz(secili)} ${secili.saat} · ${adet} × ${secili.bilet_adi} · ${tl(v.tutar)}`;
+      $("iframe-yeri").innerHTML = `<iframe src="https://www.paytr.com/odeme/guvenli/${encodeURIComponent(v.token)}" id="paytriframe" frameborder="0" scrolling="no"></iframe>`;
+      const s = document.createElement("script"); s.src = "https://www.paytr.com/js/iframeResizer.min.js";
+      s.onload = () => window.iFrameResize && iFrameResize({}, "#paytriframe"); document.body.appendChild(s);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      mesaj(kacis(e.message));
+      $("gonder").disabled = false; $("gonder").textContent = "Ödemeye geç →";
+    }
+  });
+})();
+</script>
+</body>
+</html>

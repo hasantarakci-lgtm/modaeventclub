@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ödeme Tamamlanamadı — Moda Event Club</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.jpg">
+<meta name="theme-color" content="#14233f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="odeme.css">
+<script src="odeme-ayar.js"></script>
+</head>
+<body>
+<header class="ust">
+  <div class="kap">
+    <a href="/"><img src="logo.jpg" alt="" width="38" height="38">Moda Event Club</a>
+    <a class="geri" href="/">← Ana sayfa</a>
+  </div>
+</header>
+
+<main class="kap dar">
+  <div class="kutu" style="text-align:center">
+    <div style="font-size:54px">😕</div>
+    <h1>Ödeme tamamlanamadı</h1>
+    <p>Kart bilgileri, 3D Secure şifresi ya da bankanın onayı ile ilgili bir sorun olmuş olabilir. Kartından para çekilmediyse yeniden deneyebilirsin.</p>
+    <p><a class="dugme" href="bilet.html">Tekrar dene</a></p>
+    <p class="alt-yazi" style="margin:18px 0 0">Para çekildi ama bilet gelmediyse sipariş numaranla <a href="https://ig.me/m/modaeventclub">Instagram'dan</a> ya da <a href="mailto:modaeventclub@gmail.com">e-postayla</a> bize yaz: <b id="no"></b></p>
+  </div>
+</main>
+
+<footer>
+  <div class="kap">
+    <span>© 2026 Moda Event Club · Moda Park Gıda Tur. Tic. Ltd. Şti.</span>
+    <span><a href="mesafeli-satis.html">Mesafeli Satış</a> · <a href="iade-iptal.html">İptal ve İade</a> · <a href="gizlilik.html">KVKK</a></span>
+  </div>
+</footer>
+<script>
+  if (window.top !== window.self) window.top.location.href = location.href;
+  document.getElementById("no").textContent = (new URLSearchParams(location.search).get("s") || "").replace(/[^A-Za-z0-9]/g, "");
+</script>
+</body>
+</html>
