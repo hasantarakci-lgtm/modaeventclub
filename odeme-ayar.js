@@ -5,5 +5,5 @@
 //   2) aktif: true yapın
 window.MEC_ODEME = {
   aktif: false,
-  api: "https://mec-odeme.HESAP-ADINIZ.workers.dev",
+  api: "https://mec-odeme.modaeventclub.workers.dev",
 };

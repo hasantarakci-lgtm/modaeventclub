@@ -32,7 +32,7 @@ npx wrangler secret put PAYTR_MERCHANT_KEY           # Mağaza Parola
 npx wrangler secret put PAYTR_MERCHANT_SALT          # Mağaza Gizli Anahtar
 npx wrangler secret put YONETIM_SIFRE                # kapi.html için uzun bir şifre belirleyin
 
-npx wrangler deploy                                  # çıkan adresi not edin: https://mec-odeme.XXX.workers.dev
+npx wrangler deploy                                  # çıkan adresi not edin: https://mec-odeme.modaeventclub.workers.dev
 ```
 
 ## 3. PayTR panel ayarı
@@ -40,7 +40,7 @@ npx wrangler deploy                                  # çıkan adresi not edin: 
 PayTR Mağaza Paneli → **Destek & Kurulum → Ayarlar → Bildirim URL**:
 
 ```
-https://mec-odeme.XXX.workers.dev/api/paytr-bildirim
+https://mec-odeme.modaeventclub.workers.dev/api/paytr-bildirim
 ```
 
 Bu adres doğru girilmezse ödeme alınır ama bilet "ödendi" olmaz.
@@ -51,7 +51,7 @@ Bu adres doğru girilmezse ödeme alınır ama bilet "ödendi" olmaz.
 
 ```js
 aktif: true,
-api: "https://mec-odeme.XXX.workers.dev",
+api: "https://mec-odeme.modaeventclub.workers.dev",
 ```
 
 GitHub'a gönderdiğiniz anda sitedeki "Yer ayır" butonları, bilet kimliği olan etkinliklerde **🎟️ Bilet al**'a döner. Bilet kimliği olmayan etkinlikler Instagram DM'e gitmeye devam eder.
