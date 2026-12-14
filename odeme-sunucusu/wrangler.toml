@@ -21,4 +21,4 @@ BILDIRIM_EPOSTA = "modaeventclub@gmail.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "mec-bilet"
-database_id = "BURAYA-D1-KIMLIGI-YAZILACAK"
+database_id = "f5e18070-c32d-4cd9-b32e-a7a7fe3c1f32"
