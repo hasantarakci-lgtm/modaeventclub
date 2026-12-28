@@ -1588,6 +1588,19 @@
   const biletLinki = e => (window.MEC_ODEME && window.MEC_ODEME.aktif && e.bilet && !e.gecti) ? "bilet.html?e=" + encodeURIComponent(e.bilet) : "";
   const NEVADA = "Nevada Coffee Moda";
   const etkinlikler = [
+    // ---- OCAK 2027 (28 Aralık'ta kullanıcının Ocak takviminden eklendi; saati belli olmayanlar "Saati bildirilecek") ----
+    { tarih: "2027-01-03", ad: "Zumba", saat: "Saati bildirilecek", kat: "hareket", yer: NEVADA },
+    { tarih: "2027-01-03", ad: "Çağatay Aslan ile İlişki Döngüleri", saat: "Saati bildirilecek", kat: "sosyal", yer: NEVADA },
+    { tarih: "2027-01-08", ad: "Quiz Night", saat: "Saati bildirilecek", kat: "sosyal", yer: NEVADA },
+    { tarih: "2027-01-09", ad: "ArtNesrin ile Takı Atölyesi", saat: "Saati bildirilecek", kat: "atolye", yer: NEVADA },
+    { tarih: "2027-01-16", ad: "Kitap Etkinliği", saat: "Saati bildirilecek", kat: "sosyal", yer: NEVADA },
+    { tarih: "2027-01-22", ad: "Quiz Night", saat: "Saati bildirilecek", kat: "sosyal", yer: NEVADA },
+    { tarih: "2027-01-23", ad: "Parfüm Atölyesi", saat: "Saati bildirilecek", kat: "atolye", yer: NEVADA },
+    { tarih: "2027-01-23", ad: "Swing Planet", saat: "Saati bildirilecek", kat: "sosyal", yer: NEVADA },
+    { tarih: "2027-01-24", ad: "Tabak Boyama Atölyesi", saat: "Saati bildirilecek", kat: "atolye", yer: NEVADA },
+    { tarih: "2027-01-25", ad: "ArtNesrin ile Sömestr Tatili Programı", saat: "Saati bildirilecek", kat: "atolye", yer: NEVADA, not: "25 Ocak – 5 Şubat arası" },
+    { tarih: "2027-01-30", ad: "Cupcake Atölyesi", saat: "Saati bildirilecek", kat: "atolye", yer: NEVADA },
+
     // ---- ARALIK 2026 ikinci yarı (11 Aralık'ta Instagram duyurularından eklendi) ----
     { tarih: "2026-12-18", ad: "Ebeveyn & Çocuk Cupcake Atölyesi", bilet: "cupcake-2026-12-18-1600", saat: "16:00–18:00", gorsel: "img/afis-cupcake-18-26-aralik.jpg", odak: "center 30%", kat: "atolye", yer: NEVADA, not: "Yılbaşı temalı · Ebeveyn + çocuk 1.100 TL · 20:00–22:00 seansı da var" },
     { tarih: "2026-12-19", ad: "Pop Oops Yeni Yıl Pop-up Market", saat: "12:00–19:00", gorsel: "img/afis-popoops-19-20-aralik.jpg", odak: "center 40%", kat: "sosyal", yer: NEVADA, not: "Pop Oops ile · Tasarım markalar, DJ set, jazz dans, mini atölyeler · Giriş ücretsiz" },
@@ -1676,7 +1689,8 @@
   const SIMGELER = [
     [/balkabağ/i, "🎃"], [/sulu boya/i, "🎨"], [/çiçek/i, "🌸"], [/istiridye/i, "🐚"], [/mum/i, "🕯️"],
     [/lipgloss/i, "💄"], [/pilates/i, "🤸"], [/yoga/i, "🧘"], [/nefes/i, "🌬️"], [/hyrox/i, "🏋️"],
-    [/koşu/i, "🏃"], [/jazz|müzik/i, "🎷"], [/dans|swing/i, "💃"], [/quiz/i, "🧠"]
+    [/koşu/i, "🏃"], [/jazz|müzik/i, "🎷"], [/dans|swing|zumba/i, "💃"], [/quiz/i, "🧠"],
+    [/cupcake/i, "🧁"], [/takı/i, "💍"], [/parfüm/i, "🧴"], [/tabak/i, "🍽️"], [/kitap/i, "📚"]
   ];
   const simge = e => (SIMGELER.find(([kalip]) => kalip.test(e.ad)) || [null, KATEGORI[e.kat].ikon])[1];
 
